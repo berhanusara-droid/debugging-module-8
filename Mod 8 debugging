@@ -1,0 +1,78 @@
+start
+    Declarations
+        string newSalesperson
+        num newAmount
+        string usedSalesperson
+        num usedAmount
+        string bothAtEof = "N"
+        string HIGH_NAME = "ZZZZZ"
+
+        InputFile newSales
+        InputFile usedSales
+        OutputFile allSales
+
+    getReady()
+
+    while bothAtEof = "N"
+        detailLoop()
+    endwhile
+
+    finish()
+stop
+
+
+module getReady()
+    open newSales "NewSales.dat"
+    open usedSales "UsedSales.dat"
+    open allSales "AllSales.dat"
+
+    // Read first record from newSales
+    input newSalesperson, newAmount from newSales
+    if eof(newSales) then
+        newSalesperson = HIGH_NAME
+    endif
+
+    // Read first record from usedSales
+    input usedSalesperson, usedAmount from usedSales
+    if eof(usedSales) then
+        usedSalesperson = HIGH_NAME
+    endif
+
+    // If both files are empty, stop immediately
+    if newSalesperson = HIGH_NAME AND usedSalesperson = HIGH_NAME then
+        bothAtEof = "Y"
+    endif
+return
+
+
+module detailLoop()
+    // Compare salesperson names alphabetically
+    if newSalesperson < usedSalesperson then
+        output newSalesperson, newAmount to allSales
+
+        input newSalesperson, newAmount from newSales
+        if eof(newSales) then
+            newSalesperson = HIGH_NAME
+        endif
+
+    else
+        output usedSalesperson, usedAmount to allSales
+
+        input usedSalesperson, usedAmount from usedSales
+        if eof(usedSales) then
+            usedSalesperson = HIGH_NAME
+        endif
+    endif
+
+    // Check if both files have reached EOF
+    if newSalesperson = HIGH_NAME AND usedSalesperson = HIGH_NAME then
+        bothAtEof = "Y"
+    endif
+return
+
+
+module finish()
+    close newSales
+    close usedSales
+    close allSales
+return
